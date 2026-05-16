@@ -18,7 +18,10 @@ export function useGeolocation() {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== 'granted') {
-          if (isMounted) setError('Quyền truy cập vị trí bị từ chối');
+          if (isMounted) {
+            setError('Quyền truy cập vị trí bị từ chối');
+            setLoading(false); // <-- BẮT BUỘC: set false để không bị kẹt loading
+          }
           return;
         }
 

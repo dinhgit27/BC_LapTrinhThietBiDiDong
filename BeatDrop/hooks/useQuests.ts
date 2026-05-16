@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { db } from '../constants/firebase';
+import { db } from '../constants/firebaseConfig';
 import { doc, getDoc, setDoc, updateDoc, increment, onSnapshot } from 'firebase/firestore';
 
 export type Quest = {

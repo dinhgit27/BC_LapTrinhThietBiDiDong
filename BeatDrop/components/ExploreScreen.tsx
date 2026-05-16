@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, Component } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Image,
   Alert,
+  Platform,
 } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { Audio } from 'expo-av';
@@ -32,9 +33,25 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// Error boundary để tránh crash toàn app khi MapView lỗi
+class MapErrorBoundary extends Component<
+  { children: React.ReactNode; fallback: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: any) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() { return { hasError: true }; }
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
 export default function ExploreScreen() {
   const { getNearbyDrops, collectDrop, addReaction, loading: dropLoading } = useDropMusic();
-  const { coords, loading: gpsLoading } = useGeolocation();
+  const { coords, loading: gpsLoading, error: gpsError } = useGeolocation();
   const { user, userProfile } = useAuth();
   const { updateQuestProgress } = useQuests();
   const { sendFriendRequest, loading: friendLoading } = useFriends();
@@ -180,6 +197,19 @@ export default function ExploreScreen() {
     );
   }
 
+  // Hiển thị lỗi GPS thay vì crash
+  if (gpsError && !coords) {
+    return (
+      <View style={[styles.center, { backgroundColor: colors.background }]}>
+        <Text style={{ fontSize: 40, marginBottom: 12 }}>📍</Text>
+        <Text style={[styles.loadingText, { color: colors.text, fontWeight: '700', fontSize: 16 }]}>Không có quyền GPS</Text>
+        <Text style={[styles.loadingText, { color: colors.subText, textAlign: 'center', marginTop: 8 }]}>
+          Hãy vào Cài đặt → Ứng dụng → BeatDrop → Quyền và bật "Vị trí"
+        </Text>
+      </View>
+    );
+  }
+
   const initialRegion = coords
     ? { latitude: coords.lat, longitude: coords.lng, latitudeDelta: 0.01, longitudeDelta: 0.01 }
     : { latitude: 10.776, longitude: 106.701, latitudeDelta: 0.05, longitudeDelta: 0.05 };
@@ -194,30 +224,40 @@ export default function ExploreScreen() {
   const hasPreview = sel ? !!sel.previewUrl : false;
   const dropper = sel ? (sel.userEmail || (sel.userId.slice(0, 10) + '...')) : '';
 
+  const mapFallback = (
+    <View style={[styles.center, { backgroundColor: colors.background, flex: 1 }]}>
+      <Text style={{ fontSize: 48, marginBottom: 12 }}>🗺️</Text>
+      <Text style={[styles.loadingText, { color: colors.text, fontWeight: '700', fontSize: 16 }]}>Bản đồ không khả dụng</Text>
+      <Text style={[styles.loadingText, { color: colors.subText, textAlign: 'center' }]}>Thiết bị không hỗ trợ bản đồ hoặc thiếu Google Maps</Text>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
-      <MapView
-        ref={mapRef}
-        style={styles.map}
-        initialRegion={initialRegion}
-        showsUserLocation
-        showsMyLocationButton
-        userInterfaceStyle={isDark ? 'dark' : 'light'}
-        onPress={closePanel}
-      >
-        {drops.map((drop) => (
-          <Marker
-            key={drop.id}
-            coordinate={{ latitude: drop.coords.lat, longitude: drop.coords.lng }}
-            pinColor={getPinColor(drop)}
-            onPress={() => {
-              setSelectedDrop(drop);
-              setIsPlaying(false);
-              setSound(null);
-            }}
-          />
-        ))}
-      </MapView>
+      <MapErrorBoundary fallback={mapFallback}>
+        <MapView
+          ref={mapRef}
+          style={styles.map}
+          initialRegion={initialRegion}
+          showsUserLocation
+          showsMyLocationButton
+          userInterfaceStyle={isDark ? 'dark' : 'light'}
+          onPress={closePanel}
+        >
+          {drops.map((drop) => (
+            <Marker
+              key={drop.id}
+              coordinate={{ latitude: drop.coords.lat, longitude: drop.coords.lng }}
+              pinColor={getPinColor(drop)}
+              onPress={() => {
+                setSelectedDrop(drop);
+                setIsPlaying(false);
+                setSound(null);
+              }}
+            />
+          ))}
+        </MapView>
+      </MapErrorBoundary>
 
       {/* Floating Header */}
       <View style={[styles.header, { backgroundColor: colors.card }]}>

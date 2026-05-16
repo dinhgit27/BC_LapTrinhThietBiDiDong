@@ -11,7 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
-import { db } from '../../constants/firebase';
+import { db } from '../../constants/firebaseConfig';
 import { UserProfile, useAuth } from '../../hooks/useAuth';
 import { useFriends } from '../../hooks/useFriends';
 import { useToast } from '../../contexts/ToastContext';

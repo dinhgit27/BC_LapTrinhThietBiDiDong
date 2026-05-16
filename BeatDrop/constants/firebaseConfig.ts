@@ -1,8 +1,8 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
 import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
 import { getFirestore } from 'firebase/firestore';
 import { getAnalytics, isSupported } from 'firebase/analytics';
+import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCiOU6CkkmjnX1tcRxMdgDtwbwcjEVoXYE',
@@ -40,6 +40,3 @@ try {
 const db = getFirestore(app);
 
 export { app, analytics, auth, db };
-
-
-

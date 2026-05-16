@@ -7,7 +7,7 @@ import {
   User,
 } from 'firebase/auth';
 import { doc, setDoc, onSnapshot, getDoc } from 'firebase/firestore';
-import { auth, db } from '../constants/firebase';
+import { auth, db } from '../constants/firebaseConfig';
 
 export type UserProfile = {
   uid: string;

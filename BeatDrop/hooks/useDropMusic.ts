@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { db } from '../constants/firebase';
+import { db } from '../constants/firebaseConfig';
 import { 
   collection, 
   addDoc, 

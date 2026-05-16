@@ -51,7 +51,7 @@ export default function TabLayout() {
         options={{
           title: 'Thả nhạc',
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={26} name="add.circle.fill" color={color} />
+           <IconSymbol size={26} name="plus.circle.fill" color={color} />
           ),
         }}
       />
